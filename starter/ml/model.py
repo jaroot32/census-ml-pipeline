@@ -1,4 +1,6 @@
 from sklearn.metrics import fbeta_score, precision_score, recall_score
+from sklearn.ensemble import RandomForestClassifier
+import joblib
 
 
 def train_model(X_train, y_train):
@@ -16,7 +18,9 @@ def train_model(X_train, y_train):
     model : RandomForestClassifier
         Trained machine learning model.
     """
-    pass
+    model = RandomForestClassifier(random_state=42)
+    model.fit(X_train, y_train)
+    return model
 
 
 def compute_model_metrics(y, preds):
@@ -56,4 +60,34 @@ def inference(model, X):
     preds : np.ndarray
         Predictions from the model.
     """
-    pass
+    return model.predict(X)
+
+
+def save_model(obj, path):
+    """
+    Save the model to a file using joblib.
+
+    Inputs
+    ------
+    obj : RandomForestClassifier
+        Trained machine learning model.
+    path : str
+        Path to save the model.
+    """
+    joblib.dump(obj, path)
+
+
+def load_model(path):
+    """
+    Load the model from a file using joblib.
+
+    Inputs
+    ------
+    path : str
+        Path to the saved model.
+    Returns
+    -------
+    model : RandomForestClassifier
+        Loaded machine learning model.
+    """
+    return joblib.load(path)
