@@ -13,6 +13,7 @@ from starter.ml.model import (
     inference,
     compute_model_metrics,
     save_model,
+    compute_slice_metrics,
 )
 
 # Load the data from the project root.
@@ -58,3 +59,18 @@ save_model(lb, model_dir / "lb.joblib")
 preds = inference(model, X_test)
 precision, recall, fbeta = compute_model_metrics(y_test, preds)
 print(f"Precision: {precision:.4f}, Recall: {recall:.4f}, F1: {fbeta:.4f}")
+
+
+output_path = Path(__file__).resolve().parents[1] / "slice_output.txt"
+with open(output_path, "w") as f:
+    for feature in cat_features:
+        slices = compute_slice_metrics(
+            test, feature, model, encoder, lb, cat_features
+        )
+        for category, m in slices.items():
+            f.write(
+                f"{feature} = {category}: "
+                f"precision={m['precision']:.4f}, "
+                f"recall={m['recall']:.4f}, "
+                f"fbeta={m['fbeta']:.4f}\n"
+            )

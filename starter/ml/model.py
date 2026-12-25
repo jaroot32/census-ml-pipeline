@@ -1,6 +1,7 @@
 from sklearn.metrics import fbeta_score, precision_score, recall_score
 from sklearn.ensemble import RandomForestClassifier
 import joblib
+from starter.ml.data import process_data
 
 
 def train_model(X_train, y_train):
@@ -91,3 +92,48 @@ def load_model(path):
         Loaded machine learning model.
     """
     return joblib.load(path)
+
+
+def compute_slice_metrics(df, feature, model, encoder, lb, cat_features):
+    """
+    Compute metrics for each slice of the data based on a categorical feature.
+
+    Inputs
+    ------
+    df : pd.DataFrame
+        The input data.
+    feature : str
+        The categorical feature to slice on.
+    model : RandomForestClassifier
+        Trained machine learning model.
+    encoder : OneHotEncoder
+        Encoder used for categorical features.
+    lb : LabelBinarizer
+        Label binarizer used for the target variable.
+    cat_features : list
+        List of categorical features.
+
+    Returns
+    -------
+    slice_metrics : dict
+        Dictionary containing precision, recall, and F1 score for each slice.
+    """
+    slice_metrics = {}
+    for category in df[feature].unique():
+        slice_df = df[df[feature] == category]
+        X_slice, y_slice, _, _ = process_data(
+            slice_df,
+            categorical_features=cat_features,
+            label="salary",
+            training=False,
+            encoder=encoder,
+            lb=lb,
+        )
+        preds = inference(model, X_slice)
+        precision, recall, fbeta = compute_model_metrics(y_slice, preds)
+        slice_metrics[category] = {
+            "precision": precision,
+            "recall": recall,
+            "fbeta": fbeta,
+        }
+    return slice_metrics
