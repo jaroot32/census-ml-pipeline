@@ -2,9 +2,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from starter.ml.model import load_model
-
 from pydantic import BaseModel, Field
+
+import pandas as pd
+
+from starter.ml.data import process_data
+from starter.ml.model import inference, load_model
 
 
 class Item(BaseModel):
@@ -55,6 +58,56 @@ encoder = load_model(model_dir / "encoder.joblib")
 lb = load_model(model_dir / "lb.joblib")
 
 
+cat_features = [
+    "workclass",
+    "education",
+    "marital-status",
+    "occupation",
+    "relationship",
+    "race",
+    "sex",
+    "native-country",
+]
+
+
 @app.get("/")
 def read_root() -> dict:
     return {"message": "Hello, World!"}
+
+
+@app.post("/predict")
+def predict(item: Item) -> dict:
+    """
+    Predict the income category for a given input item.
+
+    Parameters
+    ----------
+    item : Item
+        Input data for prediction.
+
+    Returns
+    -------
+    dict
+        A dictionary containing the predicted income category.
+    """
+    # Convert the input item to a DataFrame
+    input_data = item.model_dump(by_alias=True)
+    input_df = pd.DataFrame([input_data])
+
+    # Process the input data
+    X, _, _, _ = process_data(
+        input_df,
+        categorical_features=cat_features,
+        label=None,
+        training=False,
+        encoder=encoder,
+        lb=lb,
+    )
+
+    # Make prediction
+    preds = inference(model, X)
+
+    # Convert prediction to readable format
+    pred_label = lb.inverse_transform(preds)[0]
+
+    return {"prediction": pred_label}
