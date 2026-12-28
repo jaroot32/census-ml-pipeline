@@ -12,7 +12,7 @@ numpy==2.3.3
 scikit-learn==1.7.2
 
 # Testing and linting
-pytest==8.4.2
+pytest==9.2.0
 httpx==0.28.1
 flake8==7.5.0
 
