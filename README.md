@@ -1,3 +1,26 @@
+# Census Income Classifier: FastAPI on Render
+
+A RandomForest model that predicts whether a person earns more than $50K a year from 1994 Census data, served with FastAPI and deployed with CI/CD.
+
+- **Live API:** https://census-ml-pipeline.onrender.com (GET `/` greeting, POST `/predict`, docs at `/docs`). The free Render service sleeps when idle, so the first request can take about 50 seconds.
+- **Model:** `starter/train_model.py` trains the model and saves `model/model.joblib`, `model/encoder.joblib` and `model/lb.joblib`. Metrics and bias notes are in `model_card.md`; slice metrics are in `slice_output.txt`.
+- **Tests:** `pytest` runs 4 model tests (`test_model.py`) and 3 API tests (`test_main.py`).
+- **CI/CD:** GitHub Actions runs flake8 and pytest on every push to `master` (protected). Render deploys only after CI checks pass.
+- **Query the live API:** `python live_post.py` prints the request URL, the HTTP status code and the prediction.
+- **Screenshots:** `screenshots/` (CI, CD, docs example, live GET, live POST).
+
+## Run locally
+```
+pip install -r requirements.txt
+uvicorn main:app --reload
+pytest
+flake8 .
+```
+
+---
+
+## Original starter instructions
+
 Working in a command line environment is recommended for ease of use with git and dvc. If on Windows, WSL1 or 2 is recommended.
 
 The repository root is the project root. Run installation, tests, DVC, and deployment commands from here. `requirements.txt`, `setup.py`, `main.py`, `sanitycheck.py`, and `data/census.csv` are at the root. `starter/` contains the Python package; for example, import `process_data` with `from starter.ml.data import process_data`.

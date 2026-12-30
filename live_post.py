@@ -19,7 +19,8 @@ data = {
     "native-country": "United-States",
 }
 
-response = requests.post(url, json=data)
+response = requests.post(url, json=data, timeout=90)
 
+print(f"Request: POST {url}")
 print(f"Status code: {response.status_code}")
 print(f"Result: {response.json()}")
